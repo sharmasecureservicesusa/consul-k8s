@@ -1,3 +1,6 @@
+// Copyright (c) HashiCorp, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
 package version
 
 import (
@@ -14,7 +17,7 @@ var (
 	//
 	// Version must conform to the format expected by
 	// github.com/hashicorp/go-version for tests to work.
-	Version = "0.26.0"
+	Version = "3.0.0"
 
 	// A pre-release marker for the version. If this is "" (empty string)
 	// then it means that it is a final release. Otherwise, this is a pre-release
@@ -29,14 +32,19 @@ func GetHumanVersion() string {
 	if GitDescribe != "" {
 		version = GitDescribe
 	}
+	version = fmt.Sprintf("v%s", version)
 
 	release := VersionPrerelease
 	if GitDescribe == "" && release == "" {
 		release = "dev"
 	}
 
+	if IsFIPS() {
+		version += "+fips1403"
+	}
+
 	if release != "" {
-		if !strings.HasSuffix(version, "-"+release) {
+		if !strings.Contains(version, "-"+release) {
 			// if we tagged a prerelease version then the release is in the version already
 			version += fmt.Sprintf("-%s", release)
 		}
